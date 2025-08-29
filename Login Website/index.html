@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Smanlee Quiz</title>
+  <style>
+    :root{--bg:#f6f8fb;--card:#ffffff;--accent:#3b82f6;--muted:#6b7280}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;background:linear-gradient(180deg,#eef2ff 0%,var(--bg) 100%);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+    .container{width:100%;max-width:980px}
+    .card{background:var(--card);border-radius:12px;box-shadow:0 6px 24px rgba(15,23,42,0.08);padding:28px}
+
+    /* Header */
+    .header{display:flex;align-items:center;gap:18px;margin-bottom:18px}
+    .logo{width:56px;height:56px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#60a5fa);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700}
+    h1{font-size:20px;margin:0}
+    p.lead{margin:0;color:var(--muted)}
+
+    /* Login */
+    .grid{display:grid;grid-template-columns:1fr 420px;gap:24px}
+    .left-panel{padding:18px}
+    .right-panel{padding:18px;border-left:1px dashed #e6eefc}
+    form .field{margin-bottom:12px}
+    label{display:block;margin-bottom:6px;font-size:13px;color:var(--muted)}
+    input[type=text], input[type=password]{width:100%;padding:12px;border-radius:8px;border:1px solid #e6eefc;background:#fbfdff}
+    .btn{display:inline-block;padding:10px 14px;border-radius:8px;border:0;background:var(--accent);color:#fff;font-weight:600;cursor:pointer}
+    .muted{color:var(--muted);font-size:13px}
+
+    /* Quiz */
+    .quiz{display:none}
+    .question{padding:18px;border-radius:10px;border:1px solid #eef2ff;background:linear-gradient(#fff,#fbfdff)}
+    .choices{margin-top:12px}
+    .choice{display:block;padding:10px;border-radius:8px;border:1px solid transparent;margin-bottom:8px;cursor:pointer}
+    .choice input{margin-right:10px}
+    .choice:hover{border-color:#e6f0ff}
+    .controls{display:flex;gap:8px;align-items:center;margin-top:12px}
+    .progress{height:8px;background:#eef2ff;border-radius:20px;overflow:hidden}
+    .progress > i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#60a5fa);width:0%}
+
+    /* Result */
+    .result{display:none;padding:18px}
+    .correct{color:green}
+    .wrong{color:#d63031}
+
+    /* Responsive */
+    @media (max-width:900px){.grid{grid-template-columns:1fr;}.right-panel{border-left:0;border-top:1px dashed #e6eefc}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <div class="header">
+        <div class="logo">SP</div>
+        <div>
+          <h1>Quiz Smanlee</h1>
+          <p class="lead"><strong>Website Quiz Demo</strong></p>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="left-panel">
+          <h3>Masuk (Login)</h3>
+          <p class="muted">Masukkan username & password untuk memulai ujian.</p>
+          <form id="loginForm" aria-label="form login">
+            <div class="field">
+              <label for="username">Username</label>
+              <input id="username" name="username" type="text" autocomplete="username" required placeholder="contoh: Adit Sigma">
+            </div>
+            <div class="field">
+              <label for="password">Password</label>
+              <input id="password" name="password" type="password" autocomplete="current-password" required placeholder="masukkan password">
+            </div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <button class="btn" type="submit">Masuk & Mulai</button>
+              <div class="muted">atau gunakan akun demo: <strong>demo / demo</strong></div>
+            </div>
+            <p id="loginError" class="muted" style="color:#d23;margin-top:8px;display:none"></p>
+          </form>
+
+          <hr style="margin:18px 0;border:none;border-top:1px dashed #eef2ff">
+
+          <h4>Petunjuk</h4>
+          <ul class="muted">
+            <li>Siapkan perangkat dengan koneksi stabil.</li>
+            <li>Kerjakan soal sampai selesai, tombol <em>Submit</em> muncul di akhir.</li>
+            <li>Hasil akan muncul segera setelah submit.</li>
+          </ul>
+        </div>
+
+        <div class="right-panel">
+          <h3>Preview Soal</h3>
+          <p class="muted">Setelah login, Anda akan melihat beberapa soal pilihan ganda. Berikut contoh soalnya:</p>
+
+          <div class="question" aria-live="polite">
+            <strong>Contoh Soal 1.</strong> Ibukota Provinsi Sumatera Selatan adalah ...
+            <div class="choices muted" style="margin-top:8px">
+              <div> A. Bandar Lampung</div>
+              <div> B. Palembang</div>
+              <div> C. Medan</div>
+              <div> D. Pekanbaru</div>
+            </div>
+          </div>
+
+          <div style="height:12px"></div>
+
+          <div class="question">
+            <strong>Contoh Soal 2.</strong> 2 + 2 × 3 = ?
+            <div class="choices muted" style="margin-top:8px">
+              <div> A. 8</div>
+              <div> B. 12</div>
+              <div> C. 6</div>
+              <div> D. 10</div>
+            </div>
+          </div>
+
+          <p style="margin-top:12px" class="muted">Klik <strong>Masuk & Mulai</strong> untuk belajar mengerjakan soal secara interaktif.</p>
+        </div>
+      </div>
+
+      <!-- Quiz area (hidden until login) -->
+      <div id="quizWrap" class="quiz" style="margin-top:18px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <div>
+            <strong id="welcomeUser"></strong>
+            <div class="muted" id="timer">Waktu: --:--</div>
+          </div>
+          <div style="width:45%">
+            <div class="progress" aria-hidden="true"><i id="progBar" style="width:0%"></i></div>
+          </div>
+        </div>
+
+        <div id="questionCard" class="question"></div>
+
+        <div class="controls">
+          <button id="prevBtn" class="btn" style="background:#94a3b8">Sebelumnya</button>
+          <button id="nextBtn" class="btn">Lanjut</button>
+          <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+            <button id="endBtn" class="btn" style="background:#ef4444;">Selesai (Submit)</button>
+          </div>
+        </div>
+
+        <div id="result" class="result"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // Demo question set
+    const QUESTIONS = [
+      {id:1, q:"Ibukota Provinsi Sumatera Selatan adalah ...", choices:["Bandar Lampung","Palembang","Medan","Pekanbaru"], answer:1, explain:"Palembang adalah ibukota Provinsi Sumatera Selatan."},
+      {id:2, q:"2 + 2 × 3 = ?", choices:["8","12","6","10"], answer:2, explain:"Operasi perkalian didahulukan: 2 + (2×3) = 2 + 6 = 8. Pilihan A benar."},
+      {id:3, q:"Manakah yang termasuk bilangan prima?", choices:["4","6","7","9"], answer:2, explain:"7 adalah bilangan prima."},
+      {id:4, q:"Satuan panjang dalam SI adalah...", choices:["Gram","Meter","Liter","Newton"], answer:1, explain:"Meter adalah satuan panjang dalam SI."},
+      {id:5, q:"Siapa penemu telepon?", choices:["Thomas Edison","Alexander Graham Bell","Nikola Tesla","James Watt"], answer:1, explain:"Alexander Graham Bell biasanya dikreditkan sebagai penemu telepon modern."}
+    ];
+
+    // State
+    let state = {current:0, answers:{}, timerSec: 15*60, timerInterval:null};
+
+    const loginForm = document.getElementById('loginForm');
+    const loginError = document.getElementById('loginError');
+    const quizWrap = document.getElementById('quizWrap');
+    const welcomeUser = document.getElementById('welcomeUser');
+    const questionCard = document.getElementById('questionCard');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const endBtn = document.getElementById('endBtn');
+    const progBar = document.getElementById('progBar');
+    const timerEl = document.getElementById('timer');
+    const resultEl = document.getElementById('result');
+
+    // Simple login handler (demo)
+    loginForm.addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const u = document.getElementById('username').value.trim();
+      const p = document.getElementById('password').value.trim();
+      // demo credentials: demo/demo OR accept any non-empty credentials
+      if(!u || !p){ loginError.style.display='block'; loginError.textContent='Username dan password wajib diisi.'; return }
+      if(u === 'demo' && p === 'demo'){
+        startExam(u);
+      } else {
+        // Accept any non-empty for demo purposes
+        startExam(u);
+      }
+    });
+
+    function startExam(username){
+      // hide login area
+      document.querySelector('.grid').style.display='none';
+      quizWrap.style.display='block';
+      welcomeUser.textContent = `Halo, ${username} — Selamat mengerjakan!`;
+      // reset state
+      state.current = 0; state.answers = {};
+      renderQuestion();
+      updateProgress();
+      startTimer();
+    }
+
+    function renderQuestion(){
+      const q = QUESTIONS[state.current];
+      const chosen = state.answers[q.id];
+      let html = `<strong>Soal ${state.current+1}.</strong> ${q.q}`;
+      html += '<div class="choices">';
+      q.choices.forEach((c, idx)=>{
+        const checked = (chosen === idx) ? 'checked' : '';
+        html += `<label class="choice"><input type="radio" name="opt" value="${idx}" ${checked} /> ${String.fromCharCode(65+idx)}. ${c}</label>`;
+      });
+      html += '</div>';
+      questionCard.innerHTML = html;
+
+      // hook choice clicks
+      questionCard.querySelectorAll('input[name=opt]').forEach(r=>{
+        r.addEventListener('change', (ev)=>{
+          state.answers[q.id] = Number(ev.target.value);
+          updateProgress();
+        });
+      });
+
+      // enable/disable prev/next
+      prevBtn.disabled = state.current === 0;
+      nextBtn.disabled = state.current === QUESTIONS.length-1;
+    }
+
+    prevBtn.addEventListener('click', ()=>{ if(state.current>0){state.current--; renderQuestion();} });
+    nextBtn.addEventListener('click', ()=>{ if(state.current < QUESTIONS.length-1){state.current++; renderQuestion();} });
+
+    endBtn.addEventListener('click', ()=>{
+      if(!confirm('Anda yakin akan mengumpulkan jawaban?')) return;
+      submitAnswers();
+    });
+
+    function updateProgress(){
+      const answered = Object.keys(state.answers).length;
+      const percent = Math.round((answered / QUESTIONS.length) * 100);
+      progBar.style.width = percent + '%';
+    }
+
+    function submitAnswers(){
+      stopTimer();
+      // grade
+      let score = 0;
+      const review = [];
+      QUESTIONS.forEach((q, i)=>{
+        const given = state.answers[q.id];
+        const ok = (given === q.answer);
+        if(ok) score++;
+        review.push({qnum: i+1, correctIdx: q.answer, givenIdx: given, explain: q.explain});
+      });
+
+      // show result
+      quizWrap.style.display='none';
+      resultEl.style.display='block';
+      resultEl.innerHTML = `<h3>Hasil Anda: ${score} / ${QUESTIONS.length}</h3>`;
+      resultEl.innerHTML += '<div style="margin-top:12px">';
+      review.forEach(r=>{
+        const givenTxt = (typeof r.givenIdx === 'number') ? String.fromCharCode(65+r.givenIdx) : '<em>tidak jawab</em>';
+        const correctTxt = String.fromCharCode(65+r.correctIdx);
+        const cls = (r.givenIdx === r.correctIdx) ? 'correct' : 'wrong';
+        resultEl.innerHTML += `<div style="margin-bottom:12px;padding:12px;border-radius:8px;border:1px solid #eef2ff;background:#fff"><strong>Soal ${r.qnum}:</strong> Jawaban Anda: <span class='${cls}'>${givenTxt}</span> • Benar: <strong>${correctTxt}</strong><div class='muted' style='margin-top:8px'>Penjelasan: ${r.explain}</div></div>`;
+      });
+      resultEl.innerHTML += '</div>';
+      resultEl.innerHTML += `<div style="margin-top:12px"><button id='restart' class='btn'>Ulangi</button></div>`;
+
+      document.getElementById('restart').addEventListener('click', ()=>{
+        // reload page to demo a fresh session
+        location.reload();
+      });
+    }
+
+    // Timer (demo)
+    function formatTime(s){
+      const m = Math.floor(s/60).toString().padStart(2,'0');
+      const sec = (s%60).toString().padStart(2,'0');
+      return `${m}:${sec}`;
+    }
+
+    function startTimer(){
+      // demo 15 minutes default. You can change state.timerSec to desired seconds
+      if(state.timerInterval) clearInterval(state.timerInterval);
+      state.timerInterval = setInterval(()=>{
+        if(state.timerSec <= 0){ clearInterval(state.timerInterval); alert('Waktu habis! Jawaban akan dikumpulkan otomatis.'); submitAnswers(); return }
+        state.timerSec--;
+        timerEl.textContent = `Waktu: ${formatTime(state.timerSec)}`;
+      }, 1000);
+    }
+    function stopTimer(){ if(state.timerInterval) clearInterval(state.timerInterval); }
+
+    // accessibility: keyboard navigation for radio choices
+    document.addEventListener('keydown', (e)=>{
+      if(quizWrap.style.display === 'block'){
+        if(e.key === 'ArrowRight') document.getElementById('nextBtn').click();
+        if(e.key === 'ArrowLeft') document.getElementById('prevBtn').click();
+      }
+    });
+  </script>
+</body>
+</html>
